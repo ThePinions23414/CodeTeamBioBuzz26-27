@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.StarterBot;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
@@ -13,12 +13,13 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+import org.firstinspires.ftc.teamcode.PinionsLibrary.DriveTrain;
 
 import java.util.List;
 
 @Disabled
 @TeleOp
-public class starerbot_RED extends OpMode{
+public class Austin_RED extends OpMode{
     DriveTrain driveTrain = new DriveTrain();
     private Limelight3A limelight;
     DcMotorEx shooter;
@@ -57,9 +58,9 @@ public class starerbot_RED extends OpMode{
         the_wedge = hardwareMap.get(Servo.class,"wedge");
         gate = hardwareMap.get(Servo.class, "gate");
 
-        velocity = 1275;
+        velocity = 1350;
         shooterActivated = false;
-        driveTrain.setDriveSpeed(0.75);
+        driveTrain.setDriveSpeed(1);
 
 
     }
@@ -67,7 +68,7 @@ public class starerbot_RED extends OpMode{
     public void start() {
         limelight.start();
         hiveTargetingMechanism.resetTimer();
-        gate.setPosition(0.3);
+        gate.setPosition(0);
 
     }
 
@@ -79,13 +80,13 @@ public class starerbot_RED extends OpMode{
         LLResult llResult = limelight.getLatestResult();
         if (llResult != null && llResult.isValid()) {
             if (llResult.getTa() < 0.85) {
-                velocity = 1275;
+                velocity = 1350;
                 P = 55;
                 F = 13;
 
             }
             else if (llResult.getTa() > 0.85) {
-                velocity = 1275;
+                velocity = 1300;
                 P = 60;
                 F = 13.2;
 
@@ -124,7 +125,7 @@ public class starerbot_RED extends OpMode{
 
             }
         } else {
-            velocity = 12750;
+            velocity = 1300;
             P = 60;
             F = 13.2;
         }
@@ -137,7 +138,7 @@ public class starerbot_RED extends OpMode{
         if (gamepad1.leftBumperWasReleased() && !driveMode) {
             driveMode = true;
             shooter.setVelocity(0);
-            gate.setPosition(0.3);
+            gate.setPosition(0);
             if (llResult == null || !llResult.isValid()) {
                 hiveTargetingMechanism.stopRobot();
             }
@@ -187,12 +188,12 @@ public class starerbot_RED extends OpMode{
         if(gamepad2.dpad_right){
             shooter.setVelocity(0);
             shooterActivated = false;
-            gate.setPosition(0.3);
+            gate.setPosition(0);
         }
 
         if(gamepad2.bWasPressed() && !driveMode) {
             flipper.setPower(1);
-            gate.setPosition(0.6);
+            gate.setPosition(0.25);
         } else if (gamepad2.bWasReleased()){
             flipper.setPower(0);
         }
@@ -212,20 +213,16 @@ public class starerbot_RED extends OpMode{
 
         if (gamepad2.a) {
             the_wedge.setPosition(0.525);
-            driveTrain.setDriveSpeed(0.25);
         }
         if (gamepad2.y) {
             the_wedge.setPosition(0);
-            driveTrain.setDriveSpeed(0.75);
         }
 
         if (gamepad1.a) {
             the_wedge.setPosition(0.525);
-            driveTrain.setDriveSpeed(0.25);
         }
         if (gamepad1.y) {
             the_wedge.setPosition(0);
-            driveTrain.setDriveSpeed(0.75);
         }
 
 

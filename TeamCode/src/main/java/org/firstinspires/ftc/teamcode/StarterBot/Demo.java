@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.StarterBot;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
@@ -13,12 +13,13 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+import org.firstinspires.ftc.teamcode.PinionsLibrary.DriveTrain;
 
 import java.util.List;
 
 @Disabled
 @TeleOp
-public class Austin_RED extends OpMode{
+public class Demo extends OpMode{
     DriveTrain driveTrain = new DriveTrain();
     private Limelight3A limelight;
     DcMotorEx shooter;
@@ -44,10 +45,11 @@ public class Austin_RED extends OpMode{
     @Override
     public void init() {
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
-        limelight.pipelineSwitch(3);
+        limelight.pipelineSwitch(4);
         light.init(hardwareMap);
         hiveTargetingMechanism.init(hardwareMap);
         driveTrain.init(hardwareMap);
+        driveTrain.setDriveSpeed(0.25);
 
         shooter = hardwareMap.get(DcMotorEx.class,"shooter");
         intake = hardwareMap.get(DcMotor.class,"intake");
@@ -59,7 +61,6 @@ public class Austin_RED extends OpMode{
 
         velocity = 1350;
         shooterActivated = false;
-        driveTrain.setDriveSpeed(1);
 
 
     }
@@ -134,19 +135,19 @@ public class Austin_RED extends OpMode{
 
         }
 
-        if (gamepad1.leftBumperWasReleased() && !driveMode) {
-            driveMode = true;
-            shooter.setVelocity(0);
-            gate.setPosition(0);
-            if (llResult == null || !llResult.isValid()) {
-                hiveTargetingMechanism.stopRobot();
-            }
-        } else if (gamepad1.rightBumperWasReleased() && driveMode) {
-            driveMode = false;
-        }
-        if (!driveMode){
-            hiveTargetingMechanism.update(llResult);
-        } else if (driveMode) {
+//        if (gamepad1.leftBumperWasReleased() && !driveMode) {
+//            driveMode = true;
+//            if (llResult == null || !llResult.isValid()) {
+//                hiveTargetingMechanism.stopRobot();
+//            }
+//        } else if (gamepad1.rightBumperWasReleased() && driveMode) {
+//            driveMode = false;
+//        }
+//        if (!driveMode){
+//            hiveTargetingMechanism.update(llResult);
+//        } else
+
+        if (driveMode) {
             driveTrain.gamepadDrive(gamepad1);
         }
 
@@ -190,7 +191,7 @@ public class Austin_RED extends OpMode{
             gate.setPosition(0);
         }
 
-        if(gamepad2.bWasPressed() && !driveMode) {
+        if(gamepad2.bWasPressed()) {
             flipper.setPower(1);
             gate.setPosition(0.25);
         } else if (gamepad2.bWasReleased()){
@@ -212,19 +213,12 @@ public class Austin_RED extends OpMode{
 
         if (gamepad2.a) {
             the_wedge.setPosition(0.525);
+            driveTrain.setDriveSpeed(0.25);
         }
         if (gamepad2.y) {
             the_wedge.setPosition(0);
+            driveTrain.setDriveSpeed(0.75);
         }
-
-        if (gamepad1.a) {
-            the_wedge.setPosition(0.525);
-        }
-        if (gamepad1.y) {
-            the_wedge.setPosition(0);
-        }
-
-
 
 
         if(shooter.getVelocity() > velocity - 50 && shooter.getVelocity() < velocity + 50){
@@ -258,7 +252,6 @@ public class Austin_RED extends OpMode{
 //        if (gamepad1.dpadDownWasPressed()){
 //            hiveTargetingMechanism.setkD(hiveTargetingMechanism.getkD() - stepSizes[stepIndex]);
 //        }
-
 
         if (llResult != null && llResult.isValid()){
             telemetry.addLine("I saw the sign");

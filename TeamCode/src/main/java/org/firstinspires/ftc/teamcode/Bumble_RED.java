@@ -13,6 +13,10 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+import org.firstinspires.ftc.teamcode.PinionsLibrary.LEDLights_Bumble;
+import org.firstinspires.ftc.teamcode.PinionsLibrary.LimeLight;
+import org.firstinspires.ftc.teamcode.PinionsLibrary.TurretMechanism;
+import org.firstinspires.ftc.teamcode.PinionsLibrary.testSTOOOOOP;
 
 import java.util.List;
 
@@ -73,7 +77,7 @@ public class Bumble_RED extends OpMode{
 
 
 
-        velocity = 1500;
+        velocity = 1475;
         shooterActivated = false;
         readyToFly = false;
         stooooop.setDriveSpeed(0.75);

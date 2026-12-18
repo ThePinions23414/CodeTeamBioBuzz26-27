@@ -19,16 +19,15 @@ public class Tuning {
 
     @Tuner
     public static Procedure tests() {
-        return new Tests(hardwareMap -> new Mecanum(hardwareMap, bumbleConstants.drivetrainConfig), (hardwareMap -> new PinpointLocalizer(hardwareMap, bumbleConstants.localizerConfig)), () -> new Foresight(bumbleConstants.foresightConfig));
+        return new Tests(hardwareMap -> new Mecanum(hardwareMap, bumbleConstants2.drivetrainConfig), (hardwareMap -> new PinpointLocalizer(hardwareMap, bumbleConstants2.localizerConfig)), () -> new Foresight(bumbleConstants2.foresightConfig));
     }
 
     @Tuner
     public static Procedure pinpointTuner() {
         return new PinpointTuner();
     }
-
     @Tuner
     public static Procedure foresightTuner() {
-        return new ForesightTuner((hardwareMap) -> new PinpointLocalizer(hardwareMap, bumbleConstants.localizerConfig), (hardwareMap) -> new Mecanum(hardwareMap, bumbleConstants.drivetrainConfig));
+        return new ForesightTuner((hardwareMap) -> new PinpointLocalizer(hardwareMap, bumbleConstants2.localizerConfig), (hardwareMap) -> new Mecanum(hardwareMap, bumbleConstants2.drivetrainConfig));
     }
 }

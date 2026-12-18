@@ -4,7 +4,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.firstinspires.ftc.teamcode.pedro.bumbleConstants;
+import org.firstinspires.ftc.teamcode.pedro.bumbleConstants2;
 
 public class testSTOOOOOP {
 
@@ -12,7 +12,7 @@ public class testSTOOOOOP {
     private double driveSpeed = 1.0;
 
     public void init(HardwareMap hardwareMap) {
-        this.follower = bumbleConstants.create(hardwareMap);
+        this.follower = bumbleConstants2.create(hardwareMap);
     }
 
     public void setDriveSpeed(double speed) {
@@ -22,7 +22,7 @@ public class testSTOOOOOP {
     public void gamepadDrive(double forward, double strafe, double turn) {
         ManualDrive.driveOrHold(
                 follower,
-                forward * driveSpeed,
+                -forward * driveSpeed,
                 strafe * driveSpeed,
                 turn * driveSpeed
         );

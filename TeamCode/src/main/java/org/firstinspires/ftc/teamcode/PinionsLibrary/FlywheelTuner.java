@@ -4,13 +4,15 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 @Utility
 public class FlywheelTuner extends OpMode {
-    public DcMotorEx shooter;
+    public DcMotorEx rShooter;
+    public DcMotorEx lShooter;
 
-    public double highVelocity = 1475;
+    public double highVelocity = 1330;
     public double lowVelocity = 300;
 
     public double targetVelocity = highVelocity;
@@ -24,10 +26,14 @@ public class FlywheelTuner extends OpMode {
 
     @Override
     public void init() {
-        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
-        shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        rShooter = hardwareMap.get(DcMotorEx.class, "rShooter");
+        lShooter = hardwareMap.get(DcMotorEx.class, "lShooter");
+        rShooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        lShooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P,0,0,F);
-        shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+        rShooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+        lShooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+        rShooter.setDirection(DcMotorSimple.Direction.REVERSE);
 
     }
 
@@ -62,11 +68,13 @@ public class FlywheelTuner extends OpMode {
         }
 
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P,0,0,F);
-        shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+        rShooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+        lShooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
 
-        shooter.setVelocity(targetVelocity);
+        rShooter.setVelocity(targetVelocity);
+        lShooter.setVelocity(targetVelocity);
 
-        double velocity = shooter.getVelocity();
+        double velocity = rShooter.getVelocity();
         double error = targetVelocity - velocity;
 
         telemetry.addData("Target Velocity: ", targetVelocity);

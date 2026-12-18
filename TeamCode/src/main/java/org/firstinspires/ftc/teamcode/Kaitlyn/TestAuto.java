@@ -3,7 +3,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.pedropathing.follower.Follower;
-import org.firstinspires.ftc.teamcode.pedro.bumbleConstants;
+//import org.firstinspires.ftc.teamcode.pedro.bumbleConstants;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import static com.pedropathing.api.Paths.*;
@@ -47,7 +47,7 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
         public void init() {
             Scheduler.reset();
 
-            follower = bumbleConstants.create(hardwareMap);
+            //follower = bumbleConstants.create(hardwareMap);
             follower.setPose(startPose);
             follower.update();
 

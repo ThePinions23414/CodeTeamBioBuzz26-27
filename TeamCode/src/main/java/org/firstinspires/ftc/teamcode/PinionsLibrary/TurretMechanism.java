@@ -38,6 +38,12 @@ public class TurretMechanism {
 
     }
 
+     public void holdTurret(){
+         turret.setTargetPosition(0);
+         turret.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+         turret.setPower(1);
+     }
+
     public void setGoalXOffset (double goalXOffset){
         goalX = goalXOffset;
     }

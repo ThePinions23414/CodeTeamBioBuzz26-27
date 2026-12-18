@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.TeleOp;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
@@ -13,6 +13,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+import org.firstinspires.ftc.teamcode.PinionsLibrary.DriveTrain;
 import org.firstinspires.ftc.teamcode.PinionsLibrary.LEDLights_Bumble;
 import org.firstinspires.ftc.teamcode.PinionsLibrary.LimeLight;
 import org.firstinspires.ftc.teamcode.PinionsLibrary.TurretMechanism;
@@ -21,13 +22,15 @@ import org.firstinspires.ftc.teamcode.PinionsLibrary.testSTOOOOOP;
 import java.util.List;
 
 @TeleOp
-public class Bumble_BLUE extends OpMode{
+public class Bumble_RED extends OpMode{
+    DriveTrain driveTrain = new DriveTrain();
     testSTOOOOOP stooooop = new testSTOOOOOP();
     LimeLight limeLight = new LimeLight();
     private TurretMechanism turret = new TurretMechanism();
     private Limelight3A limelight;
-    DcMotorEx shooter;
-    DcMotor intake;
+    DcMotorEx rShooter;
+    DcMotorEx lShooter;
+    DcMotorEx intake;
     Servo wedge;
     Servo gate;
     Servo PTO;
@@ -49,6 +52,7 @@ public class Bumble_BLUE extends OpMode{
     double wedge_shootPosition;
     double hoodAngle;
     int tagNumber;
+    boolean override;
     ElapsedTime shooterTimer;
 
 
@@ -57,41 +61,48 @@ public class Bumble_BLUE extends OpMode{
     public void init() {
         turret.init(hardwareMap);
         limeLight.init(hardwareMap);
-        limeLight.startLimeLight(4);
+        limeLight.startLimeLight(3);
 
         light.init(hardwareMap);
+        //driveTrain.init(hardwareMap);
         stooooop.init(hardwareMap);
 
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
 
-        shooter = hardwareMap.get(DcMotorEx.class,"shooter");
-        intake = hardwareMap.get(DcMotor.class,"intake");
+
+        rShooter = hardwareMap.get(DcMotorEx.class,"rShooter");
+        lShooter = hardwareMap.get(DcMotorEx.class,"lShooter");
+        intake = hardwareMap.get(DcMotorEx.class,"intake");
         wedge = hardwareMap.get(Servo.class,"wedge");
         gate = hardwareMap.get(Servo.class, "gate");
         PTO = hardwareMap.get(Servo.class, "PTO");
         hood = hardwareMap.get(Servo.class, "hood");
 
         intake.setDirection(DcMotorSimple.Direction.REVERSE);
-        shooter.setDirection(DcMotorSimple.Direction.REVERSE);
-        shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        rShooter.setDirection(DcMotorSimple.Direction.REVERSE);
+        intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        rShooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        lShooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
 
 
-        velocity = 1475;
+        velocity = 1330;
         shooterActivated = false;
         readyToFly = false;
-        stooooop.setDriveSpeed(0.75);
-        P = 65;
-        F = 13.3;
-        PTO_engaged = 0.41;
-        PTO_disengaged = 0.21;
+        override = false;
+        //driveTrain.setDriveSpeed(0.8);
+        stooooop.setDriveSpeed(0.8);
+        P = 20; //15
+        F = 15.2; //15.3
+        PTO_engaged = 0.56;
+        PTO_disengaged = 0.41;
         gate_closedPosition = 0;
         gate_openPosition = 0.17;
-        hoodAngle = 0.68; // previously was 0.65, all the way down is 0.69, all the way up is 0.15
-        wedge_downPosition = 0.03;
-        wedge_intakePosition = 0.4;
-        wedge_shootPosition = 0.35;
-        tagNumber = 43;
+        hoodAngle = 0.75; // previously was 0.65, all the way down is 0.69, all the way up is 0.15
+        wedge_downPosition = 0.05;
+        wedge_intakePosition = 0.57;
+        wedge_shootPosition = 0.41;
+        tagNumber = 35;
         shooterTimer = new ElapsedTime();
 
 
@@ -130,11 +141,17 @@ public class Bumble_BLUE extends OpMode{
 //        else if (gamepad1.leftBumperWasReleased()){
 //            hood.setPosition(hood.getPosition()- 0.01);
 //        }
-//        if (gamepad1.rightBumperWasReleased()){
+//        if (gamepad1.dpadUpWasReleased()){
 //            wedge.setPosition(wedge.getPosition()+ 0.01);
 //        }
-//        else if (gamepad1.leftBumperWasReleased()){
+//        else if (gamepad1.dpadDownWasPressed()){
 //            wedge.setPosition(wedge.getPosition()- 0.01);
+//        }
+//        if (gamepad1.dpadUpWasReleased()){
+//            velocity = velocity + 10;
+//        }
+//        else if (gamepad1.dpadDownWasPressed()){
+//            velocity = velocity - 10;
 //        }
 
         LLResult id = limeLight.getSpecificId(tagNumber);
@@ -143,34 +160,49 @@ public class Bumble_BLUE extends OpMode{
         turret.setkP(0.03);
         turret.setkD(0.00001);
 
-        stooooop.gamepadDrive(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
+        //driveTrain.gamepadDrive(gamepad1);
+
+        stooooop.gamepadDrive(gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
         stooooop.update();
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, 0, 0, F);
-        shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+        rShooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+        lShooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
 
         LLResult llResult = limelight.getLatestResult();
         if (llResult != null && llResult.isValid()) {
-//            if (llResult.getTa() < 0.85) {
-//                velocity = 1275;
-//                P = 55;
-//                F = 13;
-//
-//            }
-//            else if (llResult.getTa() > 0.85) {
-//                velocity = 1275;
-//                P = 60;
-//                F = 13.2;
-//
-//            }
+            if (llResult.getTa() > 0.72) {
+                velocity = 1310;
+                P = 20;
+                F = 14.5;
+
+            }
+            else if (llResult.getTa() < 0.72 && llResult.getTa() > 0.63) {
+                velocity = 1330;
+                P = 20;
+                F = 15.2;
+
+            }
+            else if (llResult.getTa() < 0.63 && llResult.getTa() > 0.48) {
+                velocity = 1360;
+                P = 20;
+                F = 14.9;
+
+            }
+            else if (llResult.getTa() < 0.4) {
+                velocity = 1390;
+                P = 20;
+                F = 15.2;
+
+            }
             List<LLResultTypes.FiducialResult> fiducialResults = llResult.getFiducialResults();
             for (LLResultTypes.FiducialResult fr : fiducialResults) {
                 int tagID = fr.getFiducialId();
-                if(tagID == 43){
-                    tagNumber = 43;
+                if(tagID == 35){
+                    tagNumber = 35;
                     turret.setGoalXOffset(-2);
 
-                } else if (tagID == 40) {
-                    tagNumber = 40;
+                } else if (tagID == 32) {
+                    tagNumber = 32;
                     turret.setGoalXOffset(2);
                 }
                 telemetry.addData("tag ID", tagID);
@@ -188,6 +220,9 @@ public class Bumble_BLUE extends OpMode{
         } else{
             light.setRightGreenLed(true);
             light.setRightRedLed(false);
+            velocity = 1360;
+            P = 20;
+            F = 14.9;
         }
         if (llResult != null && llResult.isValid()) {
             Pose3D botPose = llResult.getBotpose();
@@ -196,10 +231,10 @@ public class Bumble_BLUE extends OpMode{
         }
 
         if(gamepad2.dpadLeftWasPressed()){
-            intake.setPower(1);
+            intake.setVelocity(2700);
 
         } else if (gamepad2.dpadLeftWasReleased()) {
-            intake.setPower(0);
+            intake.setVelocity(0);
 
         }
         if (gamepad2.dpadDownWasPressed()) {
@@ -210,7 +245,8 @@ public class Bumble_BLUE extends OpMode{
 
         }
         if(gamepad2.dpad_right){
-            shooter.setVelocity(0);
+            rShooter.setVelocity(0);
+            lShooter.setVelocity(0);
             shooterActivated = false;
             gate.setPosition(gate_closedPosition);
             PTO.setPosition(PTO_disengaged);
@@ -220,7 +256,7 @@ public class Bumble_BLUE extends OpMode{
         if((gamepad2.bWasPressed() && readyToFly) || (gamepad2.bWasPressed() && shooterTimer.seconds() < 2)) {
             PTO.setPosition(PTO_engaged);
             gate.setPosition(gate_openPosition);
-            intake.setPower(0.8);
+            intake.setVelocity(1900);
         } else if (gamepad2.bWasReleased()){
             intake.setPower(0);
         }
@@ -231,27 +267,36 @@ public class Bumble_BLUE extends OpMode{
             wedge.setPosition(wedge_shootPosition);
         }
         if (shooterActivated) {
-            shooter.setVelocity(velocity);
+            rShooter.setVelocity(velocity);
+            lShooter.setVelocity(velocity);
         }
 
         if (gamepad2.a || gamepad1.a) {
             wedge.setPosition(wedge_downPosition);
-            stooooop.setDriveSpeed(0.25);
+            //driveTrain.setDriveSpeed(0.35);
+            stooooop.setDriveSpeed(0.35);
         }
         if (gamepad2.y || gamepad1.y) {
-            wedge.setPosition(wedge_shootPosition);
-            stooooop.setDriveSpeed(0.75);
+            wedge.setPosition(wedge_intakePosition);
+            //driveTrain.setDriveSpeed(0.75);
+            stooooop.setDriveSpeed(0.8);
+        }
+
+        if(gamepad1.rightBumperWasPressed() || gamepad2.rightBumperWasPressed()){
+            override = true;
+        } else if(gamepad1.rightBumperWasReleased() || gamepad2.rightBumperWasReleased()){
+            override = false;
         }
 
 
+//readyToFly=true;
 
-
-        if(shooter.getVelocity() > velocity - 50 && shooter.getVelocity() < velocity + 50){
+        if(rShooter.getVelocity() > velocity - 50 && rShooter.getVelocity() < velocity + 50 || override){
             light.setLeftRedLed(true);
             light.setLeftGreenLed(false);
             shooterTimer.reset();
             readyToFly = true;
-        } else if (shooter.getVelocity() > velocity - 150 && shooter.getVelocity() < velocity - 50 || shooter.getVelocity() < velocity + 150 && shooter.getVelocity() > velocity + 50) {
+        } else if (rShooter.getVelocity() > velocity - 150 && rShooter.getVelocity() < velocity - 50 || rShooter.getVelocity() < velocity + 150 && rShooter.getVelocity() > velocity + 50) {
             light.setLeftRedLed(true);
             light.setLeftGreenLed(true);
             readyToFly = false;
@@ -271,12 +316,13 @@ public class Bumble_BLUE extends OpMode{
 
 
         telemetry.addData("Ta", llResult.getTa());
-        telemetry.addData("Current Velocity",shooter.getVelocity());
+        telemetry.addData("Current Velocity",rShooter.getVelocity());
         telemetry.addData("Target Velocity", velocity);
         telemetry.addData("Shooter Timer", shooterTimer.seconds());
+        telemetry.addData("hood", hood.getPosition());
 //        telemetry.addData("PTO", PTO.getPosition());
 //        telemetry.addData("gate", gate.getPosition());
-//        telemetry.addData("wedge", wedge.getPosition());
+        telemetry.addData("wedge", wedge.getPosition());
 
 
 
